@@ -111,6 +111,7 @@ To add a generator, describe its fields in `src/lib/tools/registry.ts` and its t
 | `npm run build:standalone` | Small self-hosting build |
 | `npm run typecheck`, `npm run lint`, `npm test` | Checks, unit and database tests |
 | `npm run test:e2e` | Browser tests (needs a build and Microsoft Edge, or `E2E_BROWSER=chrome`) |
+| `node tests/config.e2e.mjs` | Tests the API Configuration page (needs no existing `.env.local`) |
 | `npm run icons` | Rebuild icons from `public/icon.svg` |
 
 ## Limits to know about
