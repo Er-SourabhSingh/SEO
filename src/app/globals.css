@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #070b1d;
+  --color-surface: #0e1430;
+  --color-raised: #151c40;
+  --color-line: #ffffff17;
+  --color-ink: #eef0fc;
+  --color-soft: #b4bcdd;
+  --color-faint: #8e98c0;
+  --color-violet: #8b5cf6;
+  --color-blue: #2f8bff;
+  --color-youtube: #e5484d;
+  --color-instagram: #8b5cf6;
+  --color-good: #34d399;
+  --color-warn: #fbbf24;
+  --color-bad: #fb7185;
+  --font-sans: var(--font-jakarta), "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+  --animate-rise: rise .5s cubic-bezier(.2,.7,.2,1) both;
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
+
+@layer base {
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body { @apply bg-bg text-ink font-sans antialiased; }
+  ::selection { background: #7c5cf688; }
+  :focus-visible { outline: 2px solid #a58bff; outline-offset: 2px; }
+  button, [role="tab"], summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+@utility glass {
+  background: linear-gradient(160deg, #ffffff0d, #ffffff05);
+  border: 1px solid var(--color-line);
+}
+@utility brand-gradient { background-image: linear-gradient(120deg, #7c3aed, #5457f0 55%, #1f6fe5); }
+@utility brand-text {
+  background-image: linear-gradient(100deg, #b79bff, #6fb2ff);
+  background-clip: text;
+  color: transparent;
+}
+@utility glow {
+  background-image: radial-gradient(60rem 36rem at 88% -10%, #6d28d93d, transparent 65%), radial-gradient(50rem 34rem at -5% 25%, #1d6cff24, transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
