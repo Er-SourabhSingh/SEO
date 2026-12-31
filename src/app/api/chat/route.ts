@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { chatSystem } from "@/lib/ai/prompts";
-import { complete, requireProvider } from "@/lib/ai/provider";
+import { complete, ownKey, requireProvider } from "@/lib/ai/provider";
 import { requireAccess, withQuota } from "@/lib/server/auth";
 import { readJson, route } from "@/lib/server/errors";
 
@@ -15,7 +15,7 @@ const schema = z.object({
 export const POST = route(async (req) => {
   await requireAccess(req);
   const { platform, messages } = schema.parse(await readJson(req, 200_000));
-  const provider = requireProvider();
+  const provider = requireProvider(ownKey(req));
   const { value, usage } = await withQuota("chat", () => complete({ system: chatSystem(platform), messages }, provider));
   return { reply: value, usage };
 });

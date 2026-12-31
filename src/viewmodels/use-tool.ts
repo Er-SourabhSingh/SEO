@@ -10,6 +10,7 @@ import type { Settings } from "@/lib/data/store";
 import { PLATFORM_LABEL, type ToolResult, type Usage } from "@/lib/types";
 import { useApp } from "./app-context";
 import { copyText, errorMessage } from "./copy";
+import { useAi } from "./use-own-key";
 
 export type Values = Record<string, string>;
 type Run = { result?: ToolResult; values?: Values; loading?: boolean; saved?: boolean; saving?: boolean; error?: { message: string; code: string } };
@@ -27,10 +28,11 @@ function defaults(tools: Tool[], s: Settings): Values {
 /** Request, history logging and usage tracking shared by every AI feature. */
 export function useGenerate() {
   const { store, setUsage } = useApp();
+  const ai = useAi();
   return async (tool: Tool, values: Values) => {
     const known = Object.fromEntries(tool.fields.map((f) => [f.name, values[f.name] ?? ""]));
     if (!known.image) delete known.image;
-    const { result, usage } = await api<{ result: ToolResult; usage: Usage }>("/api/generate", { tool: tool.id, values: known });
+    const { result, usage } = await ai.call<{ result: ToolResult; usage: Usage }>("/api/generate", { tool: tool.id, values: known });
     setUsage(usage);
     const platform = platformOf(tool, values);
     const title = (values.topic || tool.label).slice(0, 200);
@@ -44,7 +46,8 @@ export function useGenerate() {
 }
 
 export function useTool(toolIds: string[]) {
-  const { store, settings, config } = useApp();
+  const { store, settings } = useApp();
+  const ai = useAi();
   const generate = useGenerate();
   const tools = toolIds.map((id) => getTool(id)!);
   const [activeId, setActiveId] = useState(toolIds[0]);
@@ -74,7 +77,7 @@ export function useTool(toolIds: string[]) {
   return {
     tools, tool, form, run,
     platform: platformOf(tool, run.values ?? {}),
-    aiReady: config.services.ai,
+    aiReady: ai.ready,
     select: (id: string) => { form.clearErrors(); setActiveId(id); },
     submit: form.handleSubmit((values) => start({ ...form.getValues(), ...values })),
     regenerate: () => (run.values ? start(run.values) : undefined),

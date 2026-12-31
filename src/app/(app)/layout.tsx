@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LoadingScreen, LogoMark } from "@/components/brand/logo";
 import { AppShell } from "@/components/layout/app-shell";
-import { currentUser } from "@/lib/server/auth";
+import { canSeeConfig, currentUser } from "@/lib/server/auth";
 import { publicConfig } from "@/lib/server/public-config";
 import { AppProvider } from "@/viewmodels/app-context";
 
@@ -19,5 +20,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   );
   const user = config.mode === "supabase" ? await currentUser() : null;
   if (config.mode === "supabase" && !user) redirect("/login");
-  return <AppProvider config={config} user={user ? { id: user.id, email: user.email ?? "" } : null} loading={<LoadingScreen />}><AppShell>{children}</AppShell></AppProvider>;
+  const canConfigure = await canSeeConfig((await headers()).get("host"), user);
+  return <AppProvider canConfigure={canConfigure} config={config} user={user ? { id: user.id, email: user.email ?? "" } : null} loading={<LoadingScreen />}><AppShell>{children}</AppShell></AppProvider>;
 }

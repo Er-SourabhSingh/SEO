@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import type { Settings } from "@/lib/data/store";
+import { writeOwnKey } from "@/lib/own-key";
 import { useApp } from "./app-context";
 import { errorMessage } from "./copy";
 
@@ -17,11 +18,11 @@ const schema = z.object({
 });
 
 export function useAccount() {
-  const { settings, saveSettings, supabase, user, usage, config } = useApp();
+  const { settings, saveSettings, supabase, user, usage, config, canConfigure } = useApp();
   const form = useForm<Settings>({ resolver: zodResolver(schema), defaultValues: settings });
   const [changing, setChanging] = useState(false);
   return {
-    form, user, usage, mode: config.mode,
+    form, user, usage, canConfigure, mode: config.mode,
     submit: form.handleSubmit(async (v) => {
       try {
         await saveSettings(v);
@@ -45,8 +46,10 @@ export function useAccount() {
 }
 
 export function useSignOut() {
-  const { supabase } = useApp();
+  const { supabase, user } = useApp();
   return async () => {
+    // Someone else may use this browser next.
+    if (user) writeOwnKey(user.id, "");
     await supabase?.auth.signOut();
     // A full load drops all in-memory data belonging to the previous user.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination

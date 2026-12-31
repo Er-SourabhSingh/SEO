@@ -14,3 +14,4 @@
 | T10 | Landing page with real screenshots | LAND-1 | e2e + visual check | [x] |
 | T11 | README and deployment guide | all | review | [x] |
 | T12 | Full verification and traceability | QA-* | all of the above | [x] |
+| T13 | Users' own Gemini key | KEY-1 | unit + e2e with stub provider | [x] |

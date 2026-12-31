@@ -10,6 +10,7 @@ import { errorMessage } from "./copy";
 
 type AppState = {
   config: PublicConfig;
+  canConfigure: boolean;
   user: { id: string; email: string } | null;
   supabase: SupabaseClient | null;
   store: DataStore;
@@ -21,7 +22,7 @@ type AppState = {
 };
 const Context = createContext<AppState | null>(null);
 
-export function AppProvider({ config, user, loading, children }: { config: PublicConfig; user: AppState["user"]; loading: React.ReactNode; children: React.ReactNode }) {
+export function AppProvider({ config, canConfigure, user, loading, children }: { config: PublicConfig; canConfigure: boolean; user: AppState["user"]; loading: React.ReactNode; children: React.ReactNode }) {
   const url = config.supabase?.url;
   const anonKey = config.supabase?.anonKey;
   const userId = user?.id;
@@ -51,7 +52,7 @@ export function AppProvider({ config, user, loading, children }: { config: Publi
   }, [store]);
 
   if (!settings) return loading;
-  return <Context value={{ config, user, supabase, store, settings, saveSettings, usage, setUsage, startupError }}>{children}</Context>;
+  return <Context value={{ config, canConfigure, user, supabase, store, settings, saveSettings, usage, setUsage, startupError }}>{children}</Context>;
 }
 
 export function useApp() {

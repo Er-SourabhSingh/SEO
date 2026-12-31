@@ -19,7 +19,7 @@ async function getJson(url: string, name: string, headers: Record<string, string
   if (reason === "quotaExceeded") throw new AppError(429, "The YouTube API daily quota is used up. It resets at midnight Pacific time.", "platform_quota");
   if (data?.error?.code === 110 || data?.error?.error_subcode === 2207013)
     throw new AppError(404, "No public Business or Creator account has that username. Personal and private accounts are not available.", "not_found");
-  throw new AppError(502, `${name} rejected the request. Check the credentials in API Configuration.`, "platform_error");
+  throw new AppError(502, `${name} rejected the request. The app owner needs to check its credentials.`, "platform_error");
 }
 
 export const youtubeGet = (path: string, params: Record<string, string>) => {

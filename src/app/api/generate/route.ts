@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { generate } from "@/lib/ai/generate";
-import { requireProvider } from "@/lib/ai/provider";
+import { ownKey, requireProvider } from "@/lib/ai/provider";
 import { requireAccess, withQuota } from "@/lib/server/auth";
 import { AppError, readJson, route } from "@/lib/server/errors";
 import { buildSchema, getTool } from "@/lib/tools/registry";
@@ -13,7 +13,7 @@ export const POST = route(async (req) => {
   const tool = getTool(body.tool);
   if (!tool) throw new AppError(404, "Unknown tool.", "unknown_tool");
   const values = buildSchema(tool).parse(body.values);
-  requireProvider();
-  const { value, usage } = await withQuota(tool.id, () => generate(tool, values));
+  const provider = requireProvider(ownKey(req));
+  const { value, usage } = await withQuota(tool.id, () => generate(tool, values, provider));
   return { result: value, usage };
 });

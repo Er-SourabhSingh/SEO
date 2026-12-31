@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { activeProvider, complete } from "@/lib/ai/provider";
+import { activeProvider, complete, ownKey, requireProvider } from "@/lib/ai/provider";
 import { fetchInstagramProfile, fetchYouTubeChannel } from "@/lib/server/platforms";
 
 // External services are replaced with responses in their documented format.
@@ -45,9 +45,34 @@ describe("AI providers", () => {
     expect(await complete(ask)).toBe("later");
     expect(busy).toHaveLength(3);
     mockFetch([401, { error: { message: "bad" } }]);
-    await expect(complete(ask)).rejects.toThrow(/rejected the API key/);
+    await expect(complete(ask)).rejects.toThrow(/rejected the app's API key/);
     mockFetch([200, { candidates: [] }]);
     await expect(complete(ask)).rejects.toThrow(/empty answer/);
+  });
+});
+
+describe("R-KEY-1 a user's own key", () => {
+  const own = "own-key-for-tests-0001";
+  const send = (key?: string) => ownKey(new Request("http://x", { headers: key ? { "x-gemini-key": key } : {} }));
+  it("is used instead of the owner's provider, key and model", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "owner");
+    vi.stubEnv("AI_PROVIDER", "openai");
+    vi.stubEnv("GEMINI_MODEL", "owner-model");
+    const calls = mockFetch([200, { candidates: [{ content: { parts: [{ text: "ok" }] } }] }]);
+    expect(await complete(ask, requireProvider(send(own)))).toBe("ok");
+    expect((calls[0].init.headers as Record<string, string>)["x-goog-api-key"]).toBe(own);
+    expect(calls[0].url).not.toMatch(/owner|own-key/);
+    expect(requireProvider(send())).toEqual({ name: "openai" });
+  });
+  it("fails clearly and never falls back to the owner's key", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "owner");
+    expect(() => send("short")).toThrow(/not valid/);
+    let calls = mockFetch([400, { error: { message: "API key not valid" } }]);
+    await expect(complete(ask, requireProvider(own))).rejects.toMatchObject({ code: "own_key_invalid" });
+    expect(calls).toHaveLength(1);
+    calls = mockFetch([429, {}]);
+    await expect(complete(ask, requireProvider(own))).rejects.toMatchObject({ code: "own_key_quota" });
+    expect(calls.every((c) => (c.init.headers as Record<string, string>)["x-goog-api-key"] === own)).toBe(true);
   });
 });
 

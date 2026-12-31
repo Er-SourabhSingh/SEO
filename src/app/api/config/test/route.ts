@@ -12,7 +12,7 @@ export const POST = route(async (req) => {
     case "ai": {
       const provider = requireProvider();
       await complete({ system: "Reply with the single word OK.", messages: [{ role: "user", content: "Ping" }] }, provider);
-      return { message: `${provider === "gemini" ? "Gemini" : "OpenAI"} answered.` };
+      return { message: `${provider.name === "gemini" ? "Gemini" : "OpenAI"} answered.` };
     }
     case "supabase": {
       const db = await serverSupabase();

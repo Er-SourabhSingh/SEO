@@ -5,11 +5,12 @@ import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
+import { createServer } from "node:http";
 import { startStub } from "./stub-ai.mjs";
 
 const OUT = process.env.E2E_OUT ?? "test-results";
 mkdirSync(OUT, { recursive: true });
-const DEMO = "http://localhost:3101", ACCOUNTS = "http://localhost:3102", BARE = "http://localhost:3103";
+const DEMO = "http://localhost:3101", ACCOUNTS = "http://localhost:3102", BARE = "http://localhost:3103", ROLES = "http://localhost:3104";
 const ROUTES = ["/dashboard", "/youtube", "/instagram", "/tools/titles", "/tools/description", "/tools/hashtags", "/tools/tags", "/tools/captions", "/tools/bio", "/tools/hooks", "/tools/ideas", "/keywords", "/seo-analyzer", "/tag-analyzer", "/competitors", "/projects", "/calendar", "/assistant", "/settings", "/settings/api", "/billing", "/help", "/", "/login", "/register", "/forgot-password", "/reset-password"];
 const sb = { url: process.env.E2E_SUPABASE_URL, anon: process.env.E2E_SUPABASE_ANON_KEY, service: process.env.E2E_SUPABASE_SERVICE_KEY, mail: process.env.E2E_MAIL_URL };
 
@@ -225,6 +226,48 @@ async function workspace(page) {
   await page.getByRole("button", { name: "Collapse sidebar" }).click(); await page.reload(); check("sidebar stays collapsed", await page.getByRole("button", { name: "Expand sidebar" }).waitFor().then(() => true));
 }
 
+async function ownKey(page) {
+  const which = async () => { await page.goto(`${DEMO}/assistant`); await page.getByLabel("Message").fill("WHICHKEY"); await page.keyboard.press("Enter"); return (await page.getByRole("log").getByText(/shared key|own key/).innerText()).match(/shared key|own key/)[0]; };
+  const save = async (key) => { await page.goto(`${DEMO}/settings#gemini-key`); await page.getByLabel(/^(Gemini API key|Replace key)/).fill(key); await page.getByRole("button", { name: "Test and save key" }).click(); };
+  check("shared key used by default", (await which()) === "shared key");
+  await save("wrong-key-for-tests-0001"); await page.getByText("Google did not accept your Gemini key").waitFor(); check("wrong own key is refused", (await page.getByText("Using your key").count()) === 0);
+  await save("own-key-for-tests-0001"); await page.getByText("Using your key ending in 0001").waitFor(); check("own key tested and saved", true);
+  await page.screenshot({ path: `${OUT}/own-key.png`, fullPage: true });
+  check("own key used for AI", (await which()) === "own key");
+  await page.goto(`${DEMO}/tools/titles`); await fill(page, "Own key topic", "x"); await run(page); check("own key works in generators", true);
+  await page.goto(`${DEMO}/settings`); await page.getByRole("button", { name: "Remove key" }).click(); await page.getByLabel("Gemini API key").waitFor(); check("own key removed", (await which()) === "shared key");
+}
+
+/** Stands in for Supabase sign-in: the access token is the email address. */
+const startAuthStub = (port) => new Promise((resolve) => {
+  const s = createServer((req, res) => {
+    const email = (req.headers.authorization ?? "").replace("Bearer ", "");
+    const isUser = req.url.startsWith("/auth/v1/user") && email.includes("@");
+    res.writeHead(isUser || req.method === "OPTIONS" || /^\/(rest|auth\/v1\/logout)/.test(req.url) ? 200 : 401, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" });
+    res.end(JSON.stringify(isUser ? { id: email, aud: "authenticated", email, email_confirmed_at: email.startsWith("unconfirmed") ? null : "2026-01-01T00:00:00Z" } : req.url.includes("usage_summary") ? { plan: "free", used: 0, limit: 300 } : []));
+  });
+  s.listen(port, "127.0.0.1", () => resolve(s));
+});
+
+async function roles(page, context) {
+  const as = async (email) => {
+    const session = { access_token: email, refresh_token: "r", token_type: "bearer", expires_in: 36000, expires_at: Math.floor(Date.now() / 1000) + 36000, user: { id: email, email } };
+    await context.clearCookies();
+    await context.addCookies([{ name: "sb-127-auth-token", value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`, url: ROLES }]);
+    await page.goto(`${ROLES}/settings`); await page.getByRole("heading", { name: "My Gemini key" }).waitFor();
+    const links = await page.getByRole("link", { name: "API Configuration" }).count();
+    const api = await page.evaluate(() => fetch("/api/config").then((r) => r.status));
+    await page.goto(`${ROLES}/settings/api`); await page.locator("h1").waitFor();
+    return { links, api, missing: await page.getByText("does not rank").isVisible(), title: await page.title(), named: await page.getByText("API Configuration").count() };
+  };
+  const hidden = (r) => r.links === 0 && r.api === 403 && r.missing && !r.named && !/API/.test(r.title);
+  const user = await as("user@example.com"); check("normal user never sees API Configuration", hidden(user), JSON.stringify(user));
+  const fake = await as("unconfirmed-owner@example.com"); check("unconfirmed owner address is not trusted", hidden(fake), JSON.stringify(fake));
+  const owner = await as("owner@example.com"); check("owner sees API Configuration", owner.links === 2 && owner.api === 200 && !owner.missing && owner.named > 0, JSON.stringify(owner));
+  await page.evaluate(() => { localStorage.setItem("rankboost:gemini-key:owner@example.com", "own-key-for-tests-0001"); });
+  await page.getByRole("button", { name: "Log out" }).click(); await page.waitForURL("**/login"); check("logout removes the user's own key", (await page.evaluate(() => localStorage.getItem("rankboost:gemini-key:owner@example.com"))) === null);
+}
+
 async function mobileMenu(page) {
   await page.goto(`${DEMO}/dashboard`);
   await page.getByRole("button", { name: "Open menu" }).click(); await page.waitForTimeout(500);
@@ -294,13 +337,14 @@ async function accounts(page) {
   await page.getByRole("button", { name: "Log out" }).click(); await page.waitForURL("**/login"); await page.goto(`${ACCOUNTS}/login?next=//evil.com`); await page.getByLabel(/^Email/).fill(email); await page.getByLabel(/^Password/).fill("second-pass-2"); await page.getByRole("button", { name: "Log in" }).click(); await page.waitForURL("**/dashboard"); check("password reset works, open redirect blocked", page.url() === `${ACCOUNTS}/dashboard`);
 }
 
-const stub = await startStub(3199);
+const stub = await startStub(3199), authStub = await startAuthStub(3197);
 let browser;
 try {
   serve(3101, { ...ai, ALLOW_DEMO_MODE: "true" });
   serve(3103, {});
+  serve(3104, { ...ai, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3197", NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon", ADMIN_EMAILS: "owner@example.com,unconfirmed-owner@example.com" });
   if (sb.url) serve(3102, { ...ai, NEXT_PUBLIC_SUPABASE_URL: sb.url, NEXT_PUBLIC_SUPABASE_ANON_KEY: sb.anon, SUPABASE_SERVICE_ROLE_KEY: sb.service });
-  await Promise.all([ready(DEMO), ready(BARE), sb.url && ready(ACCOUNTS)]);
+  await Promise.all([ready(DEMO), ready(BARE), ready(ROLES), sb.url && ready(ACCOUNTS)]);
   browser = await chromium.launch({ channel: process.env.E2E_BROWSER ?? "msedge" });
   // Separate X-Forwarded-For addresses keep parallel groups out of each other's rate limit.
   const from = (n, extra) => ({ extraHTTPHeaders: { "x-forwarded-for": `10.0.0.${n}` }, ...extra });
@@ -312,14 +356,17 @@ try {
     () => group("standalone", from(4), standalone),
     () => group("workspace", from(5), workspace),
     () => group("theme", from(6), theme),
+    () => group("ownkey", from(7), ownKey),
+    () => group("roles", {}, roles),
     () => sb.url && group("accounts", {}, accounts),
-  ].filter((_, i) => !process.env.E2E_ONLY || process.env.E2E_ONLY.split(",").includes(["http", "desktop", "mobile", "generators", "standalone", "workspace", "theme", "accounts"][i]));
+  ].filter((_, i) => !process.env.E2E_ONLY || process.env.E2E_ONLY.split(",").includes(["http", "desktop", "mobile", "generators", "standalone", "workspace", "theme", "ownkey", "roles", "accounts"][i]));
   // A few at a time, so results stay reliable on a busy machine.
   await Promise.all(Array.from({ length: Number(process.env.E2E_WORKERS ?? 2) }, async () => { while (jobs.length) await jobs.shift()(); }));
 } finally {
   await browser?.close();
   servers.forEach((p) => p.kill());
   stub.close();
+  authStub.close();
 }
 const failed = results.filter((r) => !r).length;
 console.log(`\n${results.length - failed} passed, ${failed} failed${sb.url ? "" : " (account tests skipped: no E2E_SUPABASE_URL)"}`);

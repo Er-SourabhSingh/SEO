@@ -31,7 +31,7 @@ npm run dev
 
 ## AI setup
 
-**Gemini (free).** With `GEMINI_MODEL` empty, the app uses `gemini-3.8-flash` and switches to `gemini-3.5-flash-lite` and then `gemini-3.1-flash-lite` when a model is busy or its free limit is reached. Your exact limits are shown in Google AI Studio. Google may use free-tier requests to improve its products, so do not enter confidential details.
+**Gemini (free).** With `GEMINI_MODEL` empty, the app uses `gemini-3.8-flash` and switches to `gemini-3.5-flash-lite` and then `gemini-3.1-flash-lite` when a model is busy or its free limit is reached. Your exact limits are shown in Google AI Studio. Each user can also add their own free key under **Settings > My Gemini key**; it stays in their browser. Google may use free-tier requests to improve its products, so do not enter confidential details.
 
 **OpenAI (paid).** Set `OPENAI_API_KEY`. The default model is `gpt-6.1-terra`; change it with `OPENAI_MODEL`.
 
@@ -49,6 +49,7 @@ OPENAI_MODEL=<model name>
 1. Create a free project at https://supabase.com.
 2. Open **SQL Editor**, paste all of [the migration](supabase/migrations/20261230000000_init.sql) and press **Run**.
 3. In **Project Settings > API**, copy the project URL, the anonymous (publishable) key and the service role (secret) key into API Configuration, or into `.env.local`.
+   Once accounts are on, only addresses in `ADMIN_EMAILS` see API Configuration. Other users see **Settings > My Gemini key**.
 4. In **Authentication > URL Configuration**, set the Site URL to your address and add `http://localhost:3000/**` and `https://your-domain/**` to the redirect URLs.
 5. Keep **email confirmation on**. Admin access relies on verified addresses.
 

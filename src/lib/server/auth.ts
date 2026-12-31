@@ -1,6 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import type { Usage } from "@/lib/types";
 import { appMode, env, supabaseConfig } from "./env";
@@ -105,11 +105,14 @@ export async function getUsage(): Promise<Usage> {
 }
 
 /** Owner = localhost in development, or a signed-in ADMIN_EMAILS address. */
-export async function isOwner(host: string | null) {
+export async function isOwner(host: string | null, known?: User | null) {
   const name = host?.replace(/:\d+$/, "");
   if (process.env.NODE_ENV === "development" && (name === "localhost" || name === "127.0.0.1")) return true;
   const admins = (env("ADMIN_EMAILS") ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   if (!admins.length) return false;
-  const user = await currentUser();
+  const user = known ?? await currentUser();
   return !!user?.email && !!user.email_confirmed_at && admins.includes(user.email.toLowerCase());
 }
+
+/** The API Configuration page is for the owner. Demo mode has no accounts, so it shows the setup status. */
+export const canSeeConfig = async (host: string | null, known?: User | null) => appMode() === "demo" || isOwner(host, known);

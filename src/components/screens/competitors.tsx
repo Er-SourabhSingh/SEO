@@ -34,7 +34,7 @@ export function CompetitorsScreen() {
               <Input aria-label="Channel or profile link" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={300} placeholder="youtube.com/@channel or instagram.com/username" />
               <Button type="submit" variant="primary" loading={vm.loading}>{!vm.loading && <Search aria-hidden />}Analyze</Button>
             </div>
-            {missing && <p className="text-sm text-warn">{missing} lookups need API credentials. Use manual entry, or add them in API Configuration.</p>}
+            {missing && <p className="text-sm text-warn">{missing} lookups are not set up in this app yet. Use manual entry instead.</p>}
             <p className="text-xs text-faint">Uses official APIs only. Instagram returns data for public Business and Creator accounts. Personal and private accounts are not available.</p>
           </form>
         ) : (

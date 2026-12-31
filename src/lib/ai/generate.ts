@@ -5,12 +5,11 @@ import { platformOf, type Tool } from "@/lib/tools/registry";
 import type { Platform, ToolResult } from "@/lib/types";
 import { normalize } from "./normalize";
 import { buildPrompt } from "./prompts";
-import { complete, requireProvider } from "./provider";
+import { complete, requireProvider, type Provider } from "./provider";
 
 type Values = Record<string, string | undefined>;
 
-async function runModel(action: string, platform: Platform, values: Values): Promise<ToolResult> {
-  const provider = requireProvider();
+async function runModel(action: string, platform: Platform, values: Values, provider: Provider): Promise<ToolResult> {
   const { system, user } = buildPrompt(action, platform, values);
   // Models occasionally return malformed JSON. One silent retry fixes most cases.
   for (let attempt = 0; ; attempt++) {
@@ -24,13 +23,13 @@ async function runModel(action: string, platform: Platform, values: Values): Pro
   }
 }
 
-const aiKeywords: KeywordProvider = {
+const aiKeywords = (provider: Provider): KeywordProvider => ({
   id: "ai",
   measured: false,
-  research: ({ platform, values }) => runModel("keywords", platform, values),
-};
+  research: ({ platform, values }) => runModel("keywords", platform, values, provider),
+});
 
-export function generate(tool: Tool, values: Values) {
+export function generate(tool: Tool, values: Values, provider = requireProvider()) {
   const platform = platformOf(tool, values);
-  return tool.action === "keywords" ? aiKeywords.research({ platform, values }) : runModel(tool.action, platform, values);
+  return tool.action === "keywords" ? aiKeywords(provider).research({ platform, values }) : runModel(tool.action, platform, values, provider);
 }

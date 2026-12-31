@@ -7,12 +7,14 @@ import { getTool } from "@/lib/tools/registry";
 import { PLATFORM_LABEL, type Platform } from "@/lib/types";
 import { useApp } from "./app-context";
 import { copyText, errorMessage } from "./copy";
+import { useAi } from "./use-own-key";
 import { useGenerate } from "./use-tool";
 
 export type TagKind = "hashtags" | "tags";
 
 export function useTagAnalyzer() {
-  const { settings, store, config } = useApp();
+  const { settings, store } = useApp();
+  const ai = useAi();
   const generate = useGenerate();
   const [platform, setPlatformState] = useState<Platform>(settings.default_platform);
   const [kind, setKind] = useState<TagKind>("hashtags");
@@ -27,7 +29,7 @@ export function useTagAnalyzer() {
   const output = (list ?? []).join(kind === "hashtags" ? " " : ", ");
 
   return {
-    platform, kind, topic, input, report, ideas, suggesting, aiReady: config.services.ai,
+    platform, kind, topic, input, report, ideas, suggesting, aiReady: ai.ready,
     setTopic, setInput,
     setKind: (k: TagKind) => { setKind(k); setList(null); setIdeas([]); },
     // Instagram has hashtags only.

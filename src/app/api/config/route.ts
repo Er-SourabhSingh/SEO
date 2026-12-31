@@ -1,13 +1,15 @@
 import { z } from "zod";
 import { activeProvider } from "@/lib/ai/provider";
 import { CONFIG_FIELDS } from "@/lib/config-fields";
-import { isOwner } from "@/lib/server/auth";
+import { canSeeConfig, isOwner } from "@/lib/server/auth";
 import { configStatus, saveConfig } from "@/lib/server/config";
 import { AppError, readJson, route } from "@/lib/server/errors";
 import { appMode, env } from "@/lib/server/env";
 
 export const GET = route(async (req) => {
-  const owner = await isOwner(req.headers.get("host"));
+  const host = req.headers.get("host");
+  if (!(await canSeeConfig(host))) throw new AppError(403, "Only the application owner can see this.", "forbidden");
+  const owner = await isOwner(host);
   const services = { ai: activeProvider(), supabase: appMode() === "supabase", youtube: !!env("YOUTUBE_API_KEY"), instagram: !!env("INSTAGRAM_ACCESS_TOKEN") && !!env("INSTAGRAM_BUSINESS_ACCOUNT_ID") };
   return { owner, services, fields: owner ? configStatus() : [] };
 });

@@ -18,13 +18,14 @@ const isCollapsed = () => localStorage.getItem(KEY) === "1";
 
 function NavLinks({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const path = usePathname();
+  const { canConfigure } = useApp();
   return (
     <nav aria-label="Main" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
       {NAV.map((g) => (
         <div key={g.title}>
           {collapsed ? <div className="mx-2 mb-2 border-t border-line" /> : <p className="mb-1.5 px-3 text-xs font-semibold text-faint">{g.title}</p>}
           <ul className="space-y-0.5">
-            {g.items.map(({ href, label, icon: Icon }) => {
+            {g.items.filter((i) => canConfigure || !i.ownerOnly).map(({ href, label, icon: Icon }) => {
               const active = path === href;
               return (
                 <li key={href}>

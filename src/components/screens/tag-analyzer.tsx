@@ -60,7 +60,7 @@ export function TagAnalyzerScreen() {
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Suggested replacements</h2><Button size="sm" loading={vm.suggesting} onClick={vm.suggest}>{!vm.suggesting && <Sparkles aria-hidden />}Suggest with AI</Button></div>
               {vm.ideas.length > 0 ? <ul className="mt-4 flex flex-wrap gap-2">{vm.ideas.map((t) => <li key={t}><Button size="sm" onClick={() => vm.add(t)}><Plus aria-hidden />{t}</Button></li>)}</ul>
-                : <p className="mt-2 text-sm text-faint">{vm.aiReady ? "Get alternatives for your topic and add the ones you like." : "Needs an AI key. Add one in API Configuration."}</p>}
+                : <p className="mt-2 text-sm text-faint">{vm.aiReady ? "Get alternatives for your topic and add the ones you like." : "Needs an AI key. Add your free Gemini key in Settings."}</p>}
             </Card>
           </>
         )}

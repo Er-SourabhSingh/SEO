@@ -49,7 +49,7 @@ export function AssistantScreen() {
           </div>
         ))}
         {vm.loading && <p role="status" className="animate-pulse text-sm text-faint">RankBoost Assistant is writing…</p>}
-        {vm.error && <ErrorNote message={vm.error} onRetry={vm.retry}>{!vm.aiReady && <Button size="sm" asChild><Link href="/settings/api">Add API key</Link></Button>}</ErrorNote>}
+        {vm.error && <ErrorNote message={vm.error} onRetry={vm.retry}>{!vm.aiReady && <Button size="sm" asChild><Link href="/settings#gemini-key">Add API key</Link></Button>}</ErrorNote>}
         <div ref={end} />
       </div>
       <form className="flex items-end gap-3 border-t border-line p-4" onSubmit={(e) => { e.preventDefault(); send(text); }}>

@@ -1,10 +1,13 @@
 import "server-only";
+import { isKeyShaped, OWN_KEY_HEADER } from "@/lib/own-key";
 import { env } from "@/lib/server/env";
 import { AppError } from "@/lib/server/errors";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 type Request = { system: string; messages: ChatMessage[]; json?: boolean; image?: string };
 export type ProviderName = "gemini" | "openai";
+/** `ownKey` is the signed-in user's Gemini key. Without it, the owner's key from the environment is used. */
+export type Provider = { name: ProviderName; ownKey?: string };
 
 const TIMEOUT_MS = 90_000;
 const MAX_TOKENS = 16_384;
@@ -35,8 +38,8 @@ async function post(name: string, url: string, headers: Record<string, string>, 
   if (res.ok) return data;
   const detail = String(data?.error?.message ?? "").slice(0, 300);
   console.error(`[ai] ${name} ${res.status}: ${detail}`);
-  if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) throw new AppError(502, `${name} rejected the API key. Check it in API Configuration.`, "ai_key_invalid");
-  if (res.status === 404) throw new AppError(502, `${name} does not offer the configured model to this key. Change the model in API Configuration.`, "ai_model_missing");
+  if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) throw new AppError(502, `${name} rejected the app's API key. The app owner needs to check it. You can add your own key in Settings.`, "ai_key_invalid");
+  if (res.status === 404) throw new AppError(502, `${name} does not offer the configured model. The app owner needs to change it. You can add your own Gemini key in Settings.`, "ai_model_missing");
   if (res.status === 429) throw new AppError(429, `${name} rate limit or quota reached. Wait a minute, or check billing with the provider.`, "ai_quota");
   if (res.status >= 500) throw new AppError(503, `${name} is very busy right now. Wait a minute and try again.`, "ai_busy");
   throw new AppError(502, `${name} returned an error (${res.status}). Try again.`, "ai_error");
@@ -48,8 +51,9 @@ const RETRY_WINDOW_MS = 25_000;
 /** Free-tier quotas are counted per model, so spare models keep free users working (R-COST-1). */
 const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
-async function gemini(req: Request) {
-  const chosen = env("GEMINI_MODEL");
+async function gemini(req: Request, ownKey?: string) {
+  // The owner's model choice may not exist for a user's key.
+  const chosen = ownKey ? undefined : env("GEMINI_MODEL");
   const models = chosen ? [chosen] : [DEFAULT_MODELS.gemini, ...GEMINI_FALLBACKS];
   const started = Date.now();
   let last: unknown;
@@ -60,7 +64,7 @@ async function gemini(req: Request) {
     for (const model of models) {
       if (last && Date.now() - started > RETRY_WINDOW_MS) throw last;
       try {
-        return await geminiCall(req, model);
+        return await geminiCall(req, model, ownKey ?? env("GEMINI_API_KEY")!);
       } catch (e) {
         last = e;
         if (!(e instanceof AppError) || !["ai_quota", "ai_model_missing", "ai_busy"].includes(e.code)) throw e;
@@ -72,7 +76,7 @@ async function gemini(req: Request) {
   throw last;
 }
 
-async function geminiCall({ system, messages, json, image }: Request, model: string) {
+async function geminiCall({ system, messages, json, image }: Request, model: string, key: string) {
   const base = env("GEMINI_BASE_URL") || "https://generativelanguage.googleapis.com/v1beta";
   const contents = messages.map((m, i) => {
     const parts: unknown[] = [{ text: m.content }];
@@ -80,7 +84,7 @@ async function geminiCall({ system, messages, json, image }: Request, model: str
     if (match) parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
     return { role: m.role === "assistant" ? "model" : "user", parts };
   });
-  const data = await post("Gemini", `${base}/models/${encodeURIComponent(model)}:generateContent`, { "x-goog-api-key": env("GEMINI_API_KEY")! }, {
+  const data = await post("Gemini", `${base}/models/${encodeURIComponent(model)}:generateContent`, { "x-goog-api-key": key }, {
     systemInstruction: { parts: [{ text: system }] },
     contents,
     generationConfig: { maxOutputTokens: MAX_TOKENS, ...(json && { responseMimeType: "application/json" }) },
@@ -106,14 +110,31 @@ async function openai({ system, messages, json, image }: Request) {
   return String(data?.choices?.[0]?.message?.content ?? "");
 }
 
-export function requireProvider(): ProviderName {
+/** The user's own key from the request, if they sent one. */
+export function ownKey(req: globalThis.Request) {
+  const key = req.headers.get(OWN_KEY_HEADER)?.trim();
+  if (key && !isKeyShaped(key)) throw new AppError(400, "Your Gemini key is not valid. Check it in Settings.", "own_key_invalid");
+  return key || undefined;
+}
+
+/** Rewords errors that the user can fix with their own key instead of pointing at the owner's settings. */
+function explainOwnKey(e: unknown) {
+  const code = e instanceof AppError ? e.code : "";
+  if (code === "ai_key_invalid") return new AppError(400, "Google did not accept your Gemini key. Check it in Settings.", "own_key_invalid");
+  if (code === "ai_model_missing") return new AppError(400, "Your Gemini key cannot use the models this app needs. Create a new key in Google AI Studio.", "own_key_invalid");
+  if (code === "ai_quota") return new AppError(429, "Your own Gemini key has reached its limit. Wait for it to reset, or change it in Settings.", "own_key_quota");
+  return e;
+}
+
+export function requireProvider(ownKey?: string): Provider {
+  if (ownKey) return { name: "gemini", ownKey };
   const p = activeProvider();
-  if (!p) throw new AppError(503, "AI is not configured. Add a Gemini or OpenAI API key in API Configuration.", "ai_not_configured");
-  return p;
+  if (!p) throw new AppError(503, "AI is not configured. Add your free Gemini key in Settings.", "ai_not_configured");
+  return { name: p };
 }
 
 export async function complete(req: Request, provider = requireProvider()) {
-  const text = await (provider === "gemini" ? gemini(req) : openai(req));
+  const text = await (provider.name === "openai" ? openai(req) : provider.ownKey ? gemini(req, provider.ownKey).catch((e) => { throw explainOwnKey(e); }) : gemini(req));
   if (!text.trim()) throw new AppError(502, "The AI returned an empty answer. It may have declined this topic. Reword it and try again.", "ai_empty");
   return text;
 }

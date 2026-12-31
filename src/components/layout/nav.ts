@@ -1,6 +1,6 @@
 import { AlignLeft, Bot, CalendarDays, CreditCard, FolderHeart, Gauge, Hash, KeyRound, LayoutDashboard, LifeBuoy, Lightbulb, MessageSquareText, ScanSearch, Search, Settings, Tags, Type, UserRound, Users, Zap, Camera, Play, type LucideIcon } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+export type NavItem = { href: string; label: string; icon: LucideIcon; ownerOnly?: boolean };
 export const NAV: { title: string; items: NavItem[] }[] = [
   { title: "Studio", items: [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -30,7 +30,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
   ] },
   { title: "Account", items: [
     { href: "/settings", label: "Settings", icon: Settings },
-    { href: "/settings/api", label: "API Configuration", icon: KeyRound },
+    { href: "/settings/api", label: "API Configuration", icon: KeyRound, ownerOnly: true },
     { href: "/billing", label: "Pricing", icon: CreditCard },
     { href: "/help", label: "Help & Support", icon: LifeBuoy },
   ] },

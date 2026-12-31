@@ -42,10 +42,10 @@ export function ToolRunner({ toolIds, renderResult }: { toolIds: string[]; rende
       <section aria-label="Results" aria-busy={!!run.loading} className="min-w-0 space-y-4">
         {!vm.aiReady && (
           <ErrorNote message="AI is not configured yet. Add a free Gemini API key to start generating.">
-            <Button size="sm" asChild><Link href="/settings/api">Add API key</Link></Button>
+            <Button size="sm" asChild><Link href="/settings#gemini-key">Add API key</Link></Button>
           </ErrorNote>
         )}
-        {run.error && <ErrorNote message={run.error.message} onRetry={vm.regenerate}>{run.error.code === "quota" && <Button size="sm" asChild><Link href="/billing">See plans</Link></Button>}</ErrorNote>}
+        {run.error && <ErrorNote message={run.error.message} onRetry={vm.regenerate}>{run.error.code === "quota" && <Button size="sm" asChild><Link href="/billing">See plans</Link></Button>}{/^(ai_quota|own_key_)/.test(run.error.code) && <Button size="sm" asChild><Link href="/settings#gemini-key">My Gemini key</Link></Button>}</ErrorNote>}
         {run.loading ? <Skeleton label="Generating" /> : run.result ? (
           <LazyMotion features={domAnimation} strict>
             <MotionConfig reducedMotion="user">
