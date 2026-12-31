@@ -10,7 +10,7 @@ Last verified: 31 December 2026, on Windows 11 with Node 24 and Microsoft Edge.
 | `tests/adapters.test.ts` (documented response formats) | pass | AI-1, COMP-1, COST-1, KEY-1 |
 | The three test files together | 38 of 38 | |
 | `tests/e2e.mjs`, demo mode, 1366px and 390px | all pass | every route, TOOL-0, YT-*, IG-*, GEN-*, KW-1, PROJ-1, CAL-1, DASH-1, CHAT-1, BILL-1, PLAT-*, KEY-1 |
-| `tests/e2e.mjs`, `roles` group with a stand-in sign-in service | 5 of 5 | CFG-1 (owner only), KEY-1 (logout) |
+| `tests/e2e.mjs`, `roles` group with a stand-in sign-in service | 6 of 6 | CFG-1 (owner only), KEY-1 (logout) |
 | `tests/e2e.mjs`, `accounts` group on a local Supabase | 16 of 16 on 30 December; not rerun since | AUTH-1, AUTH-2, AUTH-4, AUTH-5, AI-6 |
 | `tests/config.e2e.mjs` | 8 of 8 | CFG-1, AI-2 |
 | Standalone build | 26 MB in total, 2.5 MB of it browser files | SIZE-1 |

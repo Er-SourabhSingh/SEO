@@ -11,7 +11,8 @@ export const GET = route(async (req) => {
   if (!(await canSeeConfig(host))) throw new AppError(403, "Only the application owner can see this.", "forbidden");
   const owner = await isOwner(host);
   const services = { ai: activeProvider(), supabase: appMode() === "supabase", youtube: !!env("YOUTUBE_API_KEY"), instagram: !!env("INSTAGRAM_ACCESS_TOKEN") && !!env("INSTAGRAM_BUSINESS_ACCOUNT_ID") };
-  return { owner, services, fields: owner ? configStatus() : [] };
+  // Vercel's files are read-only, so the page shows where to set values instead of a form.
+  return { owner, editable: !env("VERCEL"), services, fields: owner ? configStatus() : [] };
 });
 
 const allowed = new Map(CONFIG_FIELDS.map((f) => [f.name, f]));

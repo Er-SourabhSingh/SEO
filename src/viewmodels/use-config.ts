@@ -7,6 +7,7 @@ import { errorMessage } from "./copy";
 
 type Status = {
   owner: boolean;
+  editable: boolean;
   services: { ai: string | null; supabase: boolean; youtube: boolean; instagram: boolean };
   fields: { name: string; configured: boolean; value?: string }[];
 };

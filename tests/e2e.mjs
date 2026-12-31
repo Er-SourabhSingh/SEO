@@ -264,6 +264,8 @@ async function roles(page, context) {
   const user = await as("user@example.com"); check("normal user never sees API Configuration", hidden(user), JSON.stringify(user));
   const fake = await as("unconfirmed-owner@example.com"); check("unconfirmed owner address is not trusted", hidden(fake), JSON.stringify(fake));
   const owner = await as("owner@example.com"); check("owner sees API Configuration", owner.links === 2 && owner.api === 200 && !owner.missing && owner.named > 0, JSON.stringify(owner));
+  await page.getByText("Keys are set on Vercel").waitFor(); check("Vercel shows steps instead of a Save button", (await page.getByRole("button", { name: "Save" }).count()) === 0 && (await page.getByRole("button", { name: "Test connection" }).count()) === 4);
+  await page.screenshot({ path: `${OUT}/config-vercel.png`, fullPage: true });
   await page.evaluate(() => { localStorage.setItem("rankboost:gemini-key:owner@example.com", "own-key-for-tests-0001"); });
   await page.getByRole("button", { name: "Log out" }).click(); await page.waitForURL("**/login"); check("logout removes the user's own key", (await page.evaluate(() => localStorage.getItem("rankboost:gemini-key:owner@example.com"))) === null);
 }
@@ -342,7 +344,7 @@ let browser;
 try {
   serve(3101, { ...ai, ALLOW_DEMO_MODE: "true" });
   serve(3103, {});
-  serve(3104, { ...ai, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3197", NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon", ADMIN_EMAILS: "owner@example.com,unconfirmed-owner@example.com" });
+  serve(3104, { ...ai, VERCEL: "1", NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3197", NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon", ADMIN_EMAILS: "owner@example.com,unconfirmed-owner@example.com" });
   if (sb.url) serve(3102, { ...ai, NEXT_PUBLIC_SUPABASE_URL: sb.url, NEXT_PUBLIC_SUPABASE_ANON_KEY: sb.anon, SUPABASE_SERVICE_ROLE_KEY: sb.service });
   await Promise.all([ready(DEMO), ready(BARE), ready(ROLES), sb.url && ready(ACCOUNTS)]);
   browser = await chromium.launch({ channel: process.env.E2E_BROWSER ?? "msedge" });

@@ -60,7 +60,7 @@ Every generator (**R-TOOL-0**) has: validated fields, Generate, loading state, r
 
 ## Commercial and admin
 - **R-BILL-1** Free/Pro/Business pricing. Payments are labelled inactive. Workspaces and team features are labelled "not yet available".
-- **R-CFG-1** API configuration page shows status of each credential, tests connections, and writes `.env.local` only for the owner (`ADMIN_EMAILS`, or localhost in development). Secret values are never sent back. AC: when accounts are on, only the owner sees the page, its menu entry and its status API; for everyone else the page does not exist (not found).
+- **R-CFG-1** API configuration page shows status of each credential, tests connections, and writes `.env.local` only for the owner (`ADMIN_EMAILS`, or localhost in development). Secret values are never sent back. AC: when accounts are on, only the owner sees the page, its menu entry and its status API; for everyone else the page does not exist (not found). On Vercel, where files are read-only, the page shows the variable names and steps instead of a form.
 - **R-KEY-1** Any user can add their own Gemini key in Settings. AC: it is tested before saving; it is kept only in that browser, per account, and removed on logout; it is used for all of that user's AI requests; the server never stores, logs or returns it; without one, the owner's key is used; an invalid or used-up key gives a clear message and never silently falls back to the owner's key.
 - **R-LAND-1** Landing page: hero with given headline, platforms, features, YouTube, Instagram, how it works, benefits, pricing, FAQ, footer; previews are screenshots of the real app.
 - **R-HELP-1** Help & Support with setup guidance and FAQ.
