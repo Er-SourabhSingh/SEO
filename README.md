@@ -6,6 +6,8 @@ Generate titles, descriptions, tags, hashtags, captions, hooks, bios and content
 
 **Cost to run: ₹0.** Every service below has a free tier.
 
+**Guides (Hinglish):** [User Guide](docs/USER_GUIDE.md) for people using the app, [Admin Guide](docs/ADMIN_GUIDE.md) for setup, keys and managing users.
+
 ## Start in 3 steps
 
 You need [Node.js](https://nodejs.org) 20.19 or newer.
