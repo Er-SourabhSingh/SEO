@@ -15,7 +15,7 @@ export function ScoreRing({ score }: { score: number }) {
   const t = tone(score);
   return (
     <div className={cn("relative size-36 shrink-0", t.text)} role="img" aria-label={`Estimated optimization score ${score} out of 100, ${t.label}`}>
-      <svg viewBox="0 0 120 120" className="size-full -rotate-90"><circle cx="60" cy="60" r={r} fill="none" strokeWidth="9" className="stroke-white/10" /><circle cx="60" cy="60" r={r} fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} className="transition-[stroke-dashoffset] duration-700" /></svg>
+      <svg viewBox="0 0 120 120" className="size-full -rotate-90"><circle cx="60" cy="60" r={r} fill="none" strokeWidth="9" className="stroke-overlay/10" /><circle cx="60" cy="60" r={r} fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} className="transition-[stroke-dashoffset] duration-700" /></svg>
       <div className="absolute inset-0 grid place-content-center text-center"><span className="text-4xl font-bold text-ink">{score}</span><span className="text-xs text-soft">{t.label}</span></div>
     </div>
   );
@@ -75,7 +75,7 @@ export function SeoAnalyzerScreen() {
                 return (
                   <Card key={c.name}>
                     <div className="mb-2 flex items-baseline justify-between"><h3 className="font-semibold">{c.name}</h3><span className="text-sm text-soft tabular-nums">{c.score} / {c.max}</span></div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className={cn("h-full rounded-full", tone(pct).bar)} style={{ width: `${pct}%` }} /></div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-overlay/10"><div className={cn("h-full rounded-full", tone(pct).bar)} style={{ width: `${pct}%` }} /></div>
                     <ul className="mt-3 space-y-1.5 text-sm text-soft">{c.findings.map((f) => <li key={f}>{f}</li>)}</ul>
                   </Card>
                 );

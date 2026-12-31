@@ -26,7 +26,7 @@ function Section({ s }: { s: ResultSection }) {
           <ul className="flex flex-wrap gap-2">
             {s.items.map((i) => (
               <li key={i.text}>
-                <button type="button" title="Copy" onClick={() => copyText(i.text)} className="rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm wrap-anywhere transition hover:border-violet hover:bg-violet/15">
+                <button type="button" title="Copy" onClick={() => copyText(i.text)} className="rounded-lg border border-line bg-overlay/5 px-3 py-1.5 text-sm wrap-anywhere transition hover:border-violet hover:bg-violet/15">
                   {i.text}{!isHash && <span className="ml-2 text-xs text-faint tabular-nums">{charCount(i.text)}</span>}
                 </button>
               </li>

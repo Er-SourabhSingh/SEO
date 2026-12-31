@@ -40,7 +40,7 @@ function ImageField({ value, onChange, onError, props }: { value: string; onChan
     </div>
   );
   return (
-    <label className="grid cursor-pointer place-items-center gap-2 rounded-xl border border-dashed border-white/25 p-6 text-sm text-soft transition focus-within:border-violet hover:border-violet">
+    <label className="grid cursor-pointer place-items-center gap-2 rounded-xl border border-dashed border-overlay/25 p-6 text-sm text-soft transition focus-within:border-violet hover:border-violet">
       <ImageUp className="size-6" aria-hidden /> Choose an image
       <input {...props} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
     </label>

@@ -42,7 +42,7 @@ export function AssistantScreen() {
         {vm.messages.map((msg, i) => (
           <div key={i} className={cn("flex gap-3", msg.role === "user" && "justify-end")}>
             {msg.role === "assistant" && <LogoMark size={32} className="mt-1 size-8 shrink-0" />}
-            <div className={cn("group max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap", msg.role === "user" ? "bg-violet/25" : "bg-white/6")}>
+            <div className={cn("group max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap", msg.role === "user" ? "bg-violet/25" : "bg-overlay/6")}>
               {msg.role === "user" ? msg.content : <Rich text={msg.content} />}
               {msg.role === "assistant" && <div className="mt-2"><Button size="sm" variant="ghost" className="-ml-2 h-7 px-2 text-xs" onClick={() => copyText(msg.content)}><Copy aria-hidden />Copy</Button></div>}
             </div>
@@ -53,8 +53,8 @@ export function AssistantScreen() {
         <div ref={end} />
       </div>
       <form className="flex items-end gap-3 border-t border-line p-4" onSubmit={(e) => { e.preventDefault(); send(text); }}>
-        <Textarea aria-label="Message" rows={1} className="min-h-11 resize-none" placeholder="Ask anything about your content" value={text} maxLength={6000} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }} />
-        <Button type="submit" variant="primary" className="size-11 px-0" aria-label="Send" loading={vm.loading} disabled={!text.trim()}>{!vm.loading && <SendHorizontal />}</Button>
+        <Textarea aria-label="Message" rows={1} className="h-12 min-h-12 resize-none py-2.5" placeholder="Ask anything about your content" value={text} maxLength={6000} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }} />
+        <Button type="submit" variant="primary" className="size-12 px-0" aria-label="Send" loading={vm.loading} disabled={!text.trim()}>{!vm.loading && <SendHorizontal />}</Button>
       </form>
     </Card>
   );

@@ -2,20 +2,20 @@
 import { ArrowRight, Bot, Gauge, Hash, Lightbulb, MessageSquareText, Search, Type, Zap } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { LogoMark } from "@/components/brand/logo";
 import { PlatformIcon, PlatformTag } from "@/components/brand/platform";
-import { Button } from "@/components/ui/button";
-import { Card, PageHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ErrorNote, Skeleton } from "@/components/ui/states";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { useDashboard } from "@/viewmodels/use-dashboard";
 
-const ActivityChart = dynamic(() => import("./activity-chart"), { ssr: false, loading: () => <div className="h-60 animate-pulse rounded-xl bg-white/5" /> });
+const ActivityChart = dynamic(() => import("./activity-chart"), { ssr: false, loading: () => <div className="h-60 animate-pulse rounded-xl bg-overlay/5" /> });
 
 const QUICK = [
-  { href: "/tools/titles", label: "Write titles", icon: Type }, { href: "/tools/captions", label: "Write captions", icon: MessageSquareText },
-  { href: "/tools/hashtags", label: "Find hashtags", icon: Hash }, { href: "/keywords", label: "Research keywords", icon: Search },
-  { href: "/tools/hooks", label: "Write hooks", icon: Zap }, { href: "/tools/ideas", label: "Get ideas", icon: Lightbulb },
-  { href: "/seo-analyzer", label: "Check SEO", icon: Gauge }, { href: "/assistant", label: "Ask the assistant", icon: Bot },
+  { href: "/tools/titles", label: "Write titles", icon: Type, tint: "bg-violet/15 text-violet" }, { href: "/tools/captions", label: "Write captions", icon: MessageSquareText, tint: "bg-pink/15 text-pink" },
+  { href: "/tools/hashtags", label: "Find hashtags", icon: Hash, tint: "bg-blue/15 text-blue" }, { href: "/keywords", label: "Research keywords", icon: Search, tint: "bg-teal/15 text-teal" },
+  { href: "/tools/hooks", label: "Write hooks", icon: Zap, tint: "bg-warn/15 text-warn" }, { href: "/tools/ideas", label: "Get ideas", icon: Lightbulb, tint: "bg-violet/15 text-violet" },
+  { href: "/seo-analyzer", label: "Check SEO", icon: Gauge, tint: "bg-good/15 text-good" }, { href: "/assistant", label: "Ask the assistant", icon: Bot, tint: "bg-pink/15 text-pink" },
 ];
 const STUDIOS = [
   { platform: "youtube" as const, href: "/youtube", title: "YouTube SEO Studio", text: "Titles, descriptions, tags, hashtags and Shorts from one brief." },
@@ -28,7 +28,11 @@ export function DashboardScreen() {
   const share = total ? Math.round((split.youtube / total) * 100) : 0;
   return (
     <>
-      <PageHeader title={`Welcome back, ${name}`} actions={<Button variant="primary" asChild><Link href="/youtube">Create content <ArrowRight aria-hidden /></Link></Button>}>Pick a tool, or continue where you left off.</PageHeader>
+      <header className="brand-gradient relative mb-6 flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-3xl p-6 text-white shadow-xl shadow-violet/25 sm:p-8">
+        <LogoMark size={260} className="pointer-events-none absolute -top-16 -right-8 rotate-6 opacity-20" />
+        <div className="relative min-w-0"><h1 className="text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">Welcome back, {name}</h1><p className="mt-1.5 text-white/90">Pick a tool, or continue where you left off.</p></div>
+        <Link href="/youtube" className="relative inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-[#5b21b6] shadow-lg transition hover:-translate-y-0.5">Create content <ArrowRight className="size-4" aria-hidden /></Link>
+      </header>
       {error && <div className="mb-6"><ErrorNote message={error} onRetry={reload} /></div>}
       <div className="grid gap-4 md:grid-cols-2">
         {STUDIOS.map((s) => (
@@ -40,7 +44,7 @@ export function DashboardScreen() {
         ))}
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
-        {QUICK.map(({ href, label, icon: Icon }) => <li key={href}><Link href={href} className="glass flex h-full flex-col gap-3 rounded-2xl p-4 text-sm font-medium transition hover:-translate-y-0.5 hover:border-violet/60"><Icon className="size-5 text-[#b79bff]" aria-hidden />{label}</Link></li>)}
+        {QUICK.map(({ href, label, icon: Icon, tint }) => <li key={href}><Link href={href} className="glass flex h-full flex-col gap-3 rounded-2xl p-4 text-sm font-medium transition hover:-translate-y-0.5 hover:border-violet/60"><span className={cn("grid size-10 place-items-center rounded-xl", tint)}><Icon className="size-5" aria-hidden /></span>{label}</Link></li>)}
       </ul>
 
       {!data ? !error && <div className="mt-6"><Skeleton rows={3} /></div> : (

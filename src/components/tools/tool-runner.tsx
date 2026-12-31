@@ -24,7 +24,7 @@ function LiveHashtagsCard({ topic }: { topic: () => string }) {
       </div>
       {vm.data && (vm.data.hashtags.length ? (
         <>
-          <ul className="mt-4 flex flex-wrap gap-2">{vm.data.hashtags.map((h) => <li key={h.tag}><button type="button" onClick={() => copyText(h.tag)} className="rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm hover:border-violet">{h.tag} <span className="text-xs text-faint">{h.count} videos</span></button></li>)}</ul>
+          <ul className="mt-4 flex flex-wrap gap-2">{vm.data.hashtags.map((h) => <li key={h.tag}><button type="button" onClick={() => copyText(h.tag)} className="rounded-lg border border-line bg-overlay/5 px-3 py-1.5 text-sm hover:border-violet">{h.tag} <span className="text-xs text-faint">{h.count} videos</span></button></li>)}</ul>
           <p className="mt-3 text-xs text-faint">From {vm.data.videos} videos published since {formatDate(vm.data.since)}.</p>
         </>
       ) : <p className="mt-3 text-sm text-soft">No hashtag appeared in more than one recent video.</p>)}
@@ -69,7 +69,7 @@ export function ToolRunner({ toolIds, renderResult }: { toolIds: string[]; rende
   if (vm.tools.length === 1) return body;
   return (
     <Tabs.Root value={tool.id} onValueChange={vm.select}>
-      <Tabs.List aria-label="Tools" className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-line bg-bg/60 p-1">
+      <Tabs.List aria-label="Tools" className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-line bg-field p-1">
         {vm.tools.map((t) => <Tabs.Trigger key={t.id} value={t.id} className="rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap text-faint transition hover:text-ink data-[state=active]:bg-violet/25 data-[state=active]:text-ink">{t.label}</Tabs.Trigger>)}
       </Tabs.List>
       <Tabs.Content value={tool.id} tabIndex={-1}>{body}</Tabs.Content>

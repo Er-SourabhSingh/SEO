@@ -7,7 +7,7 @@ export function Dialog({ open, onClose, title, description, children }: { open: 
   return (
     <D.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
+        <D.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm" />
         <D.Content {...(!description && { "aria-describedby": undefined })} className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-2xl">
           <D.Title className="pr-10 text-lg font-semibold">{title}</D.Title>
           {description && <D.Description className="mt-1 text-sm text-soft">{description}</D.Description>}

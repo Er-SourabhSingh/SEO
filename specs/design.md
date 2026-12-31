@@ -35,6 +35,7 @@ A view renders state and calls ViewModel methods. A ViewModel holds state, valid
 4. **DataStore.** `list/insert/update/remove` over named collections. Supabase implementation uses the browser client under RLS; browser implementation uses localStorage for demo mode.
 5. **Runtime config.** The root layout passes `{ supabaseUrl, anonKey, googleEnabled }` to the client, so keys saved in settings work without a rebuild.
 6. **Quota.** `consume_generation()` (security definer, advisory lock) reserves a unit before the AI call. Refund uses the service role key if present. Demo mode uses an in-memory counter.
+8. **Theming.** Every colour is a CSS variable. A small script in `<head>` sets `data-theme` on `<html>` from the saved choice or the device setting. Views never use fixed colours, except white on brand gradients.
 7. **Security.** Zod on every route; auth guard before any paid call; competitor lookups call only fixed official hosts with regex-validated handles; config writer whitelists variable names and rejects newlines.
 
 ## API

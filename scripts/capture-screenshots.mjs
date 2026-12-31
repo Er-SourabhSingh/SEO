@@ -28,9 +28,12 @@ try {
   const page = await browser.newPage({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: 1.5 });
   await page.addInitScript(seed);
   const shot = async (name) => {
+    for (const theme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme: theme });
     await page.addStyleTag({ content: "p:has(> a[href='/settings/api']) { display: none !important; }" });
     await page.waitForTimeout(400);
-    await sharp(await page.screenshot()).webp({ quality: 84 }).toFile(`public/screenshots/${name}.webp`);
+    await sharp(await page.screenshot()).webp({ quality: 84 }).toFile(`public/screenshots/${name}${theme === "dark" ? "-dark" : ""}.webp`);
+    }
   };
   await page.goto(`${BASE}/dashboard`);
   await page.locator(".recharts-bar-rectangle").first().waitFor();

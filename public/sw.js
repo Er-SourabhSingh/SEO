@@ -1,6 +1,6 @@
 // Caches brand assets and the offline page only. Pages and API responses are
 // never cached, because they can contain private user data.
-const CACHE = "rankboost-v1";
+const CACHE = "rankboost-v2";
 const ASSETS = ["/offline.html", "/icon.svg", "/icon-192.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

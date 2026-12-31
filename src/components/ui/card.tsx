@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 export const Card = ({ className, ...props }: React.ComponentProps<"div">) => <div className={cn("glass min-w-0 rounded-2xl p-5", className)} {...props} />;
 
 export function Badge({ tone = "neutral", className, ...props }: React.ComponentProps<"span"> & { tone?: "neutral" | "good" | "warn" | "bad" | "violet" }) {
-  const tones = { neutral: "bg-white/8 text-soft", good: "bg-good/15 text-good", warn: "bg-warn/15 text-warn", bad: "bg-bad/15 text-bad", violet: "bg-violet/20 text-[#c9b8ff]" };
+  const tones = { neutral: "bg-overlay/8 text-soft", good: "bg-good/15 text-good", warn: "bg-warn/15 text-warn", bad: "bg-bad/15 text-bad", violet: "bg-violet/20 text-accent" };
   return <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium", tones[tone], className)} {...props} />;
 }
 

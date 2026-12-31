@@ -57,7 +57,7 @@ async function routes(page) {
     const { wide, dead } = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, dead: [...document.querySelectorAll("a")].filter((a) => !a.getAttribute("href") || a.getAttribute("href") === "#").length }));
     const width = page.viewportSize().width;
     check(`${width}px ${r}`, res.status() === 200 && wide <= 0 && !dead, `status ${res.status()}, overflow ${wide}px, dead links ${dead}`);
-    if (r === "/") for (const img of await page.locator("main img").all()) { await img.scrollIntoViewIfNeeded(); await img.evaluate((i) => i.decode()); }
+    if (r === "/") for (const img of await page.locator("main img").filter({ visible: true }).all()) { await img.scrollIntoViewIfNeeded(); await img.evaluate((i) => i.decode()); }
     if (width < 500 || ["/", "/login"].includes(r)) await page.screenshot({ path: `${OUT}/${width}${r.replaceAll("/", "_")}.png`, fullPage: r === "/" });
   }
 }
@@ -227,8 +227,26 @@ async function workspace(page) {
 
 async function mobileMenu(page) {
   await page.goto(`${DEMO}/dashboard`);
-  await page.getByRole("button", { name: "Open menu" }).click(); await page.getByRole("dialog").getByRole("link", { name: "Hashtags", exact: true }).click();
+  await page.getByRole("button", { name: "Open menu" }).click(); await page.waitForTimeout(500);
+  const drawer = await page.getByRole("dialog").boundingBox(); check("mobile menu opens on the same side as its button", Math.round(drawer.x + drawer.width) === page.viewportSize().width, JSON.stringify(drawer)); await page.screenshot({ path: `${OUT}/mobile-menu.png` });
+  await page.getByRole("dialog").getByRole("link", { name: "Hashtags", exact: true }).click();
   await page.getByRole("heading", { name: "Hashtag Generator", exact: true }).waitFor(); check("mobile menu navigates and closes", (await page.getByRole("dialog").count()) === 0);
+  await page.goto(`${DEMO}/assistant`); await page.getByLabel("Message").fill("hello"); check("chat box has no needless scrollbar", await page.getByLabel("Message").evaluate((e) => e.scrollHeight <= e.clientHeight)); await page.screenshot({ path: `${OUT}/mobile-chat.png` });
+}
+
+async function theme(page) {
+  const now = () => page.evaluate(() => document.documentElement.dataset.theme);
+  await page.emulateMedia({ colorScheme: "dark" }); await page.goto(`${DEMO}/dashboard`); await page.locator("h1").waitFor();
+  check("system theme: dark device", (await now()) === "dark");
+  await page.emulateMedia({ colorScheme: "light" }); await page.waitForFunction(() => document.documentElement.dataset.theme === "light"); check("system theme changes live", true);
+  await page.getByRole("button", { name: "Dark theme" }).click(); check("dark chosen on a light device", (await now()) === "dark");
+  // Read before hydration, so a wrong first paint would be caught.
+  await page.reload({ waitUntil: "commit" }); await page.waitForFunction(() => document.body); check("choice kept, no flash", (await now()) === "dark");
+  await page.goto(`${DEMO}/settings`); await page.getByRole("button", { name: "System", exact: true }).click(); check("back to system", (await now()) === "light");
+  for (const scheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const p of ["/", "/dashboard", "/youtube", "/calendar", "/settings", "/login"]) { await page.goto(DEMO + p); await page.locator("h1").first().waitFor(); await page.waitForTimeout(700); await page.screenshot({ path: `${OUT}/${scheme}${p.replace("/", "_")}.png` }); }
+  }
 }
 
 async function noAi(page) {
@@ -293,8 +311,9 @@ try {
     () => group("generators", from(3), generators),
     () => group("standalone", from(4), standalone),
     () => group("workspace", from(5), workspace),
+    () => group("theme", from(6), theme),
     () => sb.url && group("accounts", {}, accounts),
-  ].filter((_, i) => !process.env.E2E_ONLY || process.env.E2E_ONLY.split(",").includes(["http", "desktop", "mobile", "generators", "standalone", "workspace", "accounts"][i]));
+  ].filter((_, i) => !process.env.E2E_ONLY || process.env.E2E_ONLY.split(",").includes(["http", "desktop", "mobile", "generators", "standalone", "workspace", "theme", "accounts"][i]));
   // A few at a time, so results stay reliable on a busy machine.
   await Promise.all(Array.from({ length: Number(process.env.E2E_WORKERS ?? 2) }, async () => { while (jobs.length) await jobs.shift()(); }));
 } finally {

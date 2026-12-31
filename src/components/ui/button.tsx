@@ -7,8 +7,8 @@ const variants = cva("inline-flex shrink-0 items-center justify-center gap-2 rou
   variants: {
     variant: {
       primary: "brand-gradient text-white shadow-lg shadow-violet/20 enabled:hover:brightness-115 [a&]:hover:brightness-115",
-      secondary: "border border-line bg-white/5 text-ink hover:bg-white/10",
-      ghost: "text-soft hover:bg-white/8 hover:text-ink",
+      secondary: "border border-line bg-overlay/5 text-ink hover:bg-overlay/10",
+      ghost: "text-soft hover:bg-overlay/8 hover:text-ink",
       danger: "bg-bad/15 text-bad hover:bg-bad/25",
     },
     size: { sm: "h-9 px-3", md: "h-11 px-5", lg: "h-12 px-7 text-base", icon: "size-9" },

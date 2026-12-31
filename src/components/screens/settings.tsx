@@ -3,6 +3,7 @@ import { KeyRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/form";
@@ -14,8 +15,8 @@ export function SettingsScreen() {
   const { register, control, formState: { errors, isDirty, isSubmitting } } = vm.form;
   const [password, setPassword] = useState("");
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-3">
-      <Card className="lg:col-span-2">
+    <div className="grid items-start gap-6 xl:grid-cols-3">
+      <Card className="xl:col-span-2">
         <h2 className="mb-4 text-lg font-semibold">Profile and preferences</h2>
         <form noValidate className="space-y-4" onSubmit={vm.submit}>
           <Field label="Name" error={errors.full_name?.message}>{(p) => <Input {...p} autoComplete="name" {...register("full_name")} />}</Field>
@@ -29,6 +30,11 @@ export function SettingsScreen() {
         </form>
       </Card>
       <div className="space-y-6">
+        <Card>
+          <h2 className="mb-1 text-lg font-semibold">Appearance</h2>
+          <p className="mb-4 text-sm text-soft">System follows this device&apos;s light or dark setting.</p>
+          <ThemeToggle labels className="w-full" />
+        </Card>
         <Card>
           <h2 className="mb-3 text-lg font-semibold">Account</h2>
           {vm.mode === "demo" ? <p className="text-sm text-soft">You are in demo mode. Clearing this browser&apos;s data deletes your saved work.</p> : <p className="text-sm wrap-anywhere text-soft">{vm.user?.email}</p>}

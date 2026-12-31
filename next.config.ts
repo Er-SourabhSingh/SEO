@@ -10,6 +10,8 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
+  // The development badge covers the usage meter in the mobile menu.
+  devIndicators: false,
   // `npm run build:standalone` emits a minimal server without the full node_modules folder.
   output: process.env.STANDALONE === "1" ? "standalone" : undefined,
   turbopack: { root: import.meta.dirname },

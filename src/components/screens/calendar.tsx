@@ -57,11 +57,11 @@ export function CalendarScreen() {
             <div key={d.date} data-date={d.date}
               onDragOver={(e) => { e.preventDefault(); setOver(d.date); }} onDragLeave={() => setOver(null)}
               onDrop={(e) => { e.preventDefault(); setOver(null); void vm.reschedule(e.dataTransfer.getData("text/plain"), d.date); }}
-              className={cn("group min-w-0 border-line bg-white/2 p-2 transition not-last:border-b md:border-r md:nth-[7n]:border-r-0", vm.view === "month" ? "md:min-h-28" : "md:min-h-80", d.outside && "bg-transparent opacity-45", d.outside && !items.length && "max-md:hidden", over === d.date && "bg-violet/15")}>
+              className={cn("group min-w-0 border-line bg-overlay/2 p-2 transition not-last:border-b md:border-r md:nth-[7n]:border-r-0", vm.view === "month" ? "md:min-h-28" : "md:min-h-80", d.outside && "bg-transparent opacity-45", d.outside && !items.length && "max-md:hidden", over === d.date && "bg-violet/15")}>
               <div className="mb-1 flex items-center justify-between">
                 <span className={cn("text-xs text-faint", vm.view === "month" && i > 6 && "md:invisible")}>{d.weekday}</span>
                 <span className="flex items-center gap-1">
-                  <button type="button" aria-label={`Add content on ${d.date}`} onClick={() => vm.create(d.date)} className="grid size-6 place-items-center rounded-md pointer-coarse:size-10 pointer-coarse:opacity-100 text-faint hover:bg-white/10 hover:text-ink focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"><Plus className="size-4" /></button>
+                  <button type="button" aria-label={`Add content on ${d.date}`} onClick={() => vm.create(d.date)} className="grid size-6 place-items-center rounded-md pointer-coarse:size-10 pointer-coarse:opacity-100 text-faint hover:bg-overlay/10 hover:text-ink focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"><Plus className="size-4" /></button>
                   <span className={cn("grid size-6 place-items-center rounded-full text-xs font-medium tabular-nums", d.date === vm.today && "bg-violet text-white")}>{d.day}</span>
                 </span>
               </div>

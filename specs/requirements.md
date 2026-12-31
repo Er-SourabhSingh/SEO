@@ -4,7 +4,8 @@ Format: ID, statement, acceptance criteria (AC). "Signed in" means a Supabase se
 
 ## Platform
 - **R-PLAT-1 Branding.** Original logo (growth arrow + bar chart + sparkle) used in favicon, sidebar, auth pages, loading screen, OG image, PWA icons, 404. AC: all icon files exist and are referenced by metadata/manifest.
-- **R-PLAT-2 Responsive dark UI.** Navy background, purple/blue gradients, glass cards. AC: no horizontal scroll at 390px on any route.
+- **R-THEME-1 Themes.** Light, Dark and System, with System as the default. System follows the device or browser and changes live. The choice is kept per device and applied before the first paint. AC: text contrast is at least 4.5:1 in both themes; no flash of the wrong theme.
+- **R-PLAT-2 Responsive colourful UI.** Lavender light theme and indigo dark theme, purple/blue/pink gradients, soft cards. AC: no horizontal scroll at 390px on any route.
 - **R-PLAT-3 Demo mode.** With no Supabase credentials, the app runs with data stored in this browser and a visible banner. Demo mode is available in development, or in production only when `ALLOW_DEMO_MODE=true`.
 - **R-PLAT-4 PWA.** Manifest, icons, service worker with offline page. AC: manifest valid; API responses are never cached.
 - **R-PLAT-5 App SEO.** Titles, description, Open Graph, sitemap, robots, error boundaries.
