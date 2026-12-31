@@ -61,7 +61,7 @@ export function CalendarScreen() {
               <div className="mb-1 flex items-center justify-between">
                 <span className={cn("text-xs text-faint", vm.view === "month" && i > 6 && "md:invisible")}>{d.weekday}</span>
                 <span className="flex items-center gap-1">
-                  <button type="button" aria-label={`Add content on ${d.date}`} onClick={() => vm.create(d.date)} className="grid size-6 place-items-center rounded-md text-faint hover:bg-white/10 hover:text-ink focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"><Plus className="size-4" /></button>
+                  <button type="button" aria-label={`Add content on ${d.date}`} onClick={() => vm.create(d.date)} className="grid size-6 place-items-center rounded-md pointer-coarse:size-10 pointer-coarse:opacity-100 text-faint hover:bg-white/10 hover:text-ink focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"><Plus className="size-4" /></button>
                   <span className={cn("grid size-6 place-items-center rounded-full text-xs font-medium tabular-nums", d.date === vm.today && "bg-violet text-white")}>{d.day}</span>
                 </span>
               </div>
@@ -69,7 +69,7 @@ export function CalendarScreen() {
                 {items.map((item) => (
                   <li key={item.id}>
                     <button type="button" draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", item.id)} onClick={() => vm.edit(item)} aria-label={`${item.title}, ${item.status}`}
-                      className="flex w-full items-center gap-1.5 rounded-lg border border-line bg-raised px-1.5 py-1 text-left text-xs transition hover:border-violet">
+                      className="flex w-full items-center gap-1.5 rounded-lg border border-line bg-raised px-1.5 py-1 pointer-coarse:py-2.5 text-left text-xs transition hover:border-violet">
                       <PlatformIcon platform={item.platform} className="size-4 rounded" /><span className="min-w-0 flex-1 truncate">{item.title}</span><span className={cn("size-2 shrink-0 rounded-full", DOT[item.status])} />
                     </button>
                   </li>

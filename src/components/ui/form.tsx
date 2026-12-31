@@ -2,7 +2,8 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-const control = "w-full rounded-xl border border-line bg-bg/60 px-3.5 text-sm text-ink placeholder:text-faint transition hover:border-white/25 focus:border-violet focus:outline-none aria-invalid:border-bad";
+// 16px on touch screens: iOS zooms the page when a focused field is smaller.
+const control = "w-full rounded-xl border border-line bg-bg/60 px-3.5 text-sm pointer-coarse:text-base text-ink placeholder:text-faint transition hover:border-white/25 focus:border-violet focus:outline-none aria-invalid:border-bad";
 
 export const Input = ({ className, ...p }: React.ComponentProps<"input">) => <input className={cn(control, "h-11", className)} {...p} />;
 export const Textarea = ({ className, ...p }: React.ComponentProps<"textarea">) => <textarea className={cn(control, "min-h-24 resize-y py-3 leading-relaxed", className)} {...p} />;
