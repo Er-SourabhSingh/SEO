@@ -84,7 +84,7 @@ export const TOOLS: Tool[] = [
     language, tone, instructions,
   ], "instagram"),
   tool("ig-alt", "alt", "Alt text", "Accessible image descriptions.", [
-    { name: "image", label: "Image (optional)", type: "image", help: "JPEG, PNG or WebP up to 4 MB. Sent to your AI provider for this request and not stored." },
+    { name: "image", label: "Image (optional)", type: "image", help: "JPEG, PNG or WebP up to 20 MB. Large photos are made smaller first. Sent to your AI provider for this request and not stored." },
     area("topic", "Image description", { help: "Required if no image is uploaded." }),
     text("keyword", "Keyword to include if it fits (optional)", { max: 100 }),
     language,
@@ -105,7 +105,10 @@ export const TOOLS: Tool[] = [
 
 export const getTool = (id: string) => TOOLS.find((t) => t.id === id);
 
-export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+/** What a user may pick. The browser shrinks it before sending. */
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+/** What the server accepts. */
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const IMAGE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
 /** One schema drives the browser form and the API route. */
@@ -113,7 +116,7 @@ export function buildSchema(t: Tool) {
   const shape: Record<string, z.ZodType<string | undefined>> = {};
   for (const f of t.fields) {
     if (f.type === "image") {
-      shape[f.name] = z.string().max(Math.ceil(MAX_IMAGE_BYTES * 1.4), "Image must be 4 MB or smaller")
+      shape[f.name] = z.string().max(Math.ceil(MAX_IMAGE_BYTES * 1.4), "Image is too large")
         .refine((v) => !v || IMAGE_RE.test(v), "Use a JPEG, PNG or WebP image").optional();
       continue;
     }

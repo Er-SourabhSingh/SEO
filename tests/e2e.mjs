@@ -4,6 +4,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
+import sharp from "sharp";
 import { startStub } from "./stub-ai.mjs";
 
 const OUT = process.env.E2E_OUT ?? "test-results";
@@ -128,6 +129,18 @@ async function generators(page) {
   await page.locator('input[type="file"]').setInputFiles("public/icon-192.png");
   await page.getByAltText("Selected upload").waitFor();
   await page.getByLabel(/^Image description/).fill(""); await run(page); check("Alt text from uploaded image", true);
+  // Random noise barely compresses, so this is a worst-case phone photo.
+  const big = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: "#888", noise: { type: "gaussian", mean: 128, sigma: 40 } } }).jpeg({ quality: 95 }).toBuffer();
+  await page.getByRole("button", { name: "Remove image" }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: "big.jpg", mimeType: "image/jpeg", buffer: big });
+  await page.getByAltText("Selected upload").waitFor();
+  const [request] = await Promise.all([page.waitForRequest("**/api/generate"), page.getByRole("button", { name: /^Generate/ }).click()]);
+  const sent = request.postDataBuffer().length;
+  check(`large photo reduced (${(big.length / 1e6).toFixed(1)} MB to ${(sent / 1e6).toFixed(1)} MB)`, big.length > 4.5e6 && sent < 4e6, String(sent));
+  await page.getByRole("heading", { name: /^Results/ }).waitFor();
+  await page.getByRole("button", { name: "Remove image" }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: "broken.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
+  check("broken image is explained", await page.getByText("This image could not be read").waitFor().then(() => true));
 }
 
 async function standalone(page) {

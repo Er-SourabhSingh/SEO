@@ -44,7 +44,7 @@ Every generator (**R-TOOL-0**) has: validated fields, Generate, loading state, r
 - **R-IG-3** Hashtags: broad, medium niche, specific, location, content, plus a recommended set of at most **5** (Instagram's limit since December 2025).
 - **R-IG-4** Reel SEO: titles, 3-second hooks, on-screen text, caption, keywords, hashtags, CTA, cover text, pinned comment.
 - **R-IG-5** Bio optimizer: 5 bios, each at most **150** characters (over-length ones are flagged), keywords, CTAs, positioning.
-- **R-IG-6** Alt text from description or uploaded image (≤4 MB, JPEG/PNG/WebP).
+- **R-IG-6** Alt text from description or uploaded image (JPEG/PNG/WebP up to 20 MB, reduced in the browser so each request stays under 4.5 MB).
 - **R-IG-7** 30 content ideas across categories; "trending" category is omitted without verified trend data.
 - **R-GEN-1** Universal title generator with score, keyword relevance, character count, copy, regenerate. Scores are computed by code, not by the model.
 - **R-GEN-2** Standalone Description, Hashtag, Tag, Caption, Hook, Content Ideas, Bio tools.

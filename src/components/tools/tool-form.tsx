@@ -6,7 +6,8 @@ import { Controller, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { MAX_IMAGE_BYTES, type Field as FieldDef, type Tool } from "@/lib/tools/registry";
+import { shrinkImage } from "@/lib/image";
+import { MAX_UPLOAD_BYTES, type Field as FieldDef, type Tool } from "@/lib/tools/registry";
 import type { Values } from "@/viewmodels/use-tool";
 
 type ControlProps = { id: string; "aria-invalid": boolean; "aria-describedby"?: string };
@@ -29,11 +30,8 @@ function ImageField({ value, onChange, onError, props }: { value: string; onChan
   const pick = (file?: File) => {
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return onError("Use a JPEG, PNG or WebP image");
-    if (file.size > MAX_IMAGE_BYTES) return onError("Image must be 4 MB or smaller");
-    const reader = new FileReader();
-    reader.onload = () => onChange(String(reader.result));
-    reader.onerror = () => onError("This file could not be read");
-    reader.readAsDataURL(file);
+    if (file.size > MAX_UPLOAD_BYTES) return onError("Image must be 20 MB or smaller");
+    shrinkImage(file).then(onChange, () => onError("This image could not be read. Try another one"));
   };
   if (value) return (
     <div className="relative w-fit">
