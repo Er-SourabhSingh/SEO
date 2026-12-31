@@ -31,7 +31,7 @@ npm run dev
 
 ## AI setup
 
-**Gemini (free).** With `GEMINI_MODEL` empty, the app uses `gemini-3.8-flash` and switches to `gemini-3.5-flash-lite` when the first model's free daily limit is reached. Your exact limits are shown in Google AI Studio. Google may use free-tier requests to improve its products, so do not enter confidential details.
+**Gemini (free).** With `GEMINI_MODEL` empty, the app uses `gemini-3.8-flash` and switches to `gemini-3.5-flash-lite` and then `gemini-3.1-flash-lite` when a model is busy or its free limit is reached. Your exact limits are shown in Google AI Studio. Google may use free-tier requests to improve its products, so do not enter confidential details.
 
 **OpenAI (paid).** Set `OPENAI_API_KEY`. The default model is `gpt-6.1-terra`; change it with `OPENAI_MODEL`.
 

@@ -23,6 +23,10 @@ export function parseModelJson(raw: string) {
   return output.parse(JSON.parse(raw.slice(start, end + 1)));
 }
 
+/** "#home workout" is one hashtag written with a space, while "#home #workout" is two. */
+const hashtagsIn = (text: string) =>
+  ((text.match(/#/g)?.length ?? 0) > 1 ? splitTags(text) : text.split(/[,\n]+/)).map((t) => toHashtag(t.replaceAll("_", " ")));
+
 const dedupe = (seen: Set<string>) => (i: ResultItem) => {
   const key = i.text.toLowerCase();
   if (!i.text || seen.has(key)) return false;
@@ -40,6 +44,7 @@ export function normalize(raw: string, action: string, platform: Platform, value
   const sections = parsed.sections
     // No live trend source feeds the model, so a "trending" group cannot be verified.
     .filter((s) => !/trend/i.test(s.title))
+    .map((s) => ({ ...s, title: s.title.replaceAll("_", " ").trim() }))
     .map((s): ResultSection => {
       const base = s.items.map((i) => ({ ...i, text: i.text.trim() })).filter((i) => i.text);
       const isHashtags = action === "hashtags" || /hashtag/i.test(s.title) || (action === "tagImprove" && values.kind === "hashtags");
@@ -47,7 +52,7 @@ export function normalize(raw: string, action: string, platform: Platform, value
         const cap = platform === "instagram" && (s.title === "Recommended set" || action === "reel") ? LIMITS.instagram.hashtags : Infinity;
         // The recommended set repeats in its category on purpose, so it is not deduplicated against them.
         const scope = s.title === "Recommended set" ? new Set<string>() : seen;
-        const items = base.flatMap((i) => splitTags(i.text)).map((t) => ({ text: toHashtag(t) })).filter(dedupe(scope));
+        const items = base.flatMap((i) => hashtagsIn(i.text)).map((text) => ({ text })).filter(dedupe(scope));
         return { title: s.title, kind: "tags", items: items.slice(0, cap) };
       }
       if (action === "tags" || action === "tagImprove")

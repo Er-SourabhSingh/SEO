@@ -149,9 +149,9 @@ async function standalone(page) {
   await page.goto(`${DEMO}/tools/titles`);
   await page.getByLabel(/^Content language/).selectOption("__other"); await page.getByLabel("Custom content language").fill("Gujarati");
   await fill(page, "FAIL please", "x"); await page.getByRole("button", { name: "Generate" }).click();
-  await page.getByRole("alert").filter({ hasText: "returned an error" }).waitFor(); check("AI failure is shown", true);
+  await page.getByRole("alert").filter({ hasText: "is very busy" }).waitFor(); check("AI failure is shown", true);
   await page.getByRole("button", { name: "Try again" }).click(); await page.getByRole("status", { name: "Generating" }).waitFor(); check("retry works", true);
-  await page.getByRole("alert").filter({ hasText: "returned an error" }).waitFor();
+  await page.getByRole("alert").filter({ hasText: "is very busy" }).waitFor();
   await fill(page, "QUOTA topic", "x"); await run(page); check("falls back to the second free model", true);
   await fill(page, "BADJSON topic", "y"); await page.getByRole("button", { name: /^Generate/ }).click(); await page.getByRole("status", { name: "Generating" }).waitFor(); await page.getByRole("heading", { name: /^Results/ }).waitFor(); check("recovers from malformed output", true);
 
@@ -281,7 +281,7 @@ async function accounts(page) {
   await page.goto(`${ACCOUNTS}/projects`); await page.getByRole("heading", { name: "Home cooking" }).waitFor(); check("project stored in Supabase", true);
   const usage = () => page.evaluate(() => fetch("/api/usage").then((r) => r.json()));
   check("usage recorded", (await usage()).used === 1);
-  await page.goto(`${ACCOUNTS}/tools/titles`); await fill(page, "FAIL", "x"); await page.getByRole("button", { name: "Generate" }).click(); await page.getByRole("alert").filter({ hasText: "returned an error" }).waitFor();
+  await page.goto(`${ACCOUNTS}/tools/titles`); await fill(page, "FAIL", "x"); await page.getByRole("button", { name: "Generate" }).click(); await page.getByRole("alert").filter({ hasText: "is very busy" }).waitFor();
   check("failed generation is refunded", (await usage()).used === 1);
   await page.goto(`${ACCOUNTS}/settings`); await page.getByLabel(/^Your niche/).fill("Cooking"); await page.getByRole("button", { name: "Save settings" }).click(); await toast(page, "Settings saved"); await page.reload(); check("settings stored in Supabase", (await page.getByLabel(/^Your niche/).inputValue()) === "Cooking");
   await page.goto(`${ACCOUNTS}/calendar`); await page.getByRole("button", { name: "Add content", exact: true }).click(); await page.getByLabel(/^Title or idea/).fill("Stored post"); await page.getByRole("button", { name: "Add to calendar" }).click(); await toast(page, "Added to calendar"); await page.reload(); await page.getByRole("button", { name: /Stored post/ }).waitFor(); check("calendar stored in Supabase", true);

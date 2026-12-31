@@ -18,7 +18,8 @@ Last verified: 30 December 2026, on Windows 11 with Node 24 and Microsoft Edge.
 
 These need real credentials that were not available:
 
-- **Gemini and OpenAI.** Tests use stand-ins with the documented response formats, never the live services. Default model names come from public documentation.
+- **OpenAI.** Tested with documented response formats, never the live service.
+- **Gemini, partly.** Automated tests use a stand-in. On 2026-12-31 four live requests were also checked by hand (titles, Instagram hashtags, bio, chat). The other tools have not been run against the live service.
 - **YouTube Data API and Instagram Graph API.** Tested with documented response formats, never against the live services.
 - **Google login.** Needs a Google OAuth client.
 - **Quality of generated text**, including Hindi and Hinglish.

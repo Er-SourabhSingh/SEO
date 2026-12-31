@@ -38,21 +38,38 @@ async function post(name: string, url: string, headers: Record<string, string>, 
   if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) throw new AppError(502, `${name} rejected the API key. Check it in API Configuration.`, "ai_key_invalid");
   if (res.status === 404) throw new AppError(502, `${name} does not offer the configured model to this key. Change the model in API Configuration.`, "ai_model_missing");
   if (res.status === 429) throw new AppError(429, `${name} rate limit or quota reached. Wait a minute, or check billing with the provider.`, "ai_quota");
+  if (res.status >= 500) throw new AppError(503, `${name} is very busy right now. Wait a minute and try again.`, "ai_busy");
   throw new AppError(502, `${name} returned an error (${res.status}). Try again.`, "ai_error");
 }
 
-/** Free-tier quotas are counted per model, so a second model keeps free users working (R-COST-1). */
-const GEMINI_FALLBACK = "gemini-3.5-flash-lite";
+/** No new attempt starts after this, so one last full-length call still fits the routes' 120 s limit. */
+const RETRY_WINDOW_MS = 25_000;
+
+/** Free-tier quotas are counted per model, so spare models keep free users working (R-COST-1). */
+const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
 async function gemini(req: Request) {
   const chosen = env("GEMINI_MODEL");
-  if (chosen) return geminiCall(req, chosen);
-  try {
-    return await geminiCall(req, DEFAULT_MODELS.gemini);
-  } catch (e) {
-    if (e instanceof AppError && ["ai_quota", "ai_model_missing", "ai_error"].includes(e.code)) return geminiCall(req, GEMINI_FALLBACK);
-    throw e;
+  const models = chosen ? [chosen] : [DEFAULT_MODELS.gemini, ...GEMINI_FALLBACKS];
+  const started = Date.now();
+  let last: unknown;
+  // Busy spells are usually short, so try each model again after a pause.
+  for (const pause of [0, 1500, 4000]) {
+    if (pause) await new Promise((r) => setTimeout(r, pause));
+    let busy = false;
+    for (const model of models) {
+      if (last && Date.now() - started > RETRY_WINDOW_MS) throw last;
+      try {
+        return await geminiCall(req, model);
+      } catch (e) {
+        last = e;
+        if (!(e instanceof AppError) || !["ai_quota", "ai_model_missing", "ai_busy"].includes(e.code)) throw e;
+        busy ||= e.code === "ai_busy";
+      }
+    }
+    if (!busy) break;
   }
+  throw last;
 }
 
 async function geminiCall({ system, messages, json, image }: Request, model: string) {

@@ -41,6 +41,9 @@ describe("AI providers", () => {
     const calls = mockFetch([429, { error: { message: "quota" } }], [200, { candidates: [{ content: { parts: [{ text: "thinking", thought: true }, { text: "ok" }] } }] }]);
     expect(await complete(ask)).toBe("ok");
     expect(calls.map((c) => c.url.match(/models\/(.+):/)![1])).toEqual(["gemini-3.8-flash", "gemini-3.5-flash-lite"]);
+    const busy = mockFetch([503, {}], [503, {}], [200, { candidates: [{ content: { parts: [{ text: "later" }] } }] }]);
+    expect(await complete(ask)).toBe("later");
+    expect(busy).toHaveLength(3);
     mockFetch([401, { error: { message: "bad" } }]);
     await expect(complete(ask)).rejects.toThrow(/rejected the API key/);
     mockFetch([200, { candidates: [] }]);

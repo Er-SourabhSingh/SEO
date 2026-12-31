@@ -74,6 +74,10 @@ describe("AI output normalisation", () => {
     expect(r.sections[0].items).toHaveLength(5);
     expect(r.sections[1].items.map((i) => i.text)).toEqual(["#a1", "#g1"]);
   });
+  it("keeps a hashtag written with spaces or underscores in one piece", () => {
+    const r = normalize(json([{ title: "Content_based", items: ["#home workout", "#10_minute_workout", "#a1 #b1"] }]), "hashtags", "instagram", {});
+    expect(r.sections[0]).toMatchObject({ title: "Content based", items: [{ text: "#homeworkout" }, { text: "#10minuteworkout" }, { text: "#a1" }, { text: "#b1" }] });
+  });
   it("rejects output it cannot read", () => {
     expect(() => normalize("sorry", "titles", "youtube", {})).toThrow();
     expect(() => normalize('{"sections":[]}', "titles", "youtube", {})).toThrow();
